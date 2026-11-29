@@ -80,7 +80,7 @@ async function drawQRCode(ctx, x, y, data) {
 
 async function drawImage(config, ctx, x, y, src) {
     const url = new URL(src);
-    if (url.protocol != 'https:') return [x, y];
+    if (url.protocol != 'https:' && url.protocol != 'data:') return [x, y];
 
     const headers = {
         'User-Agent': config.user_agent,
