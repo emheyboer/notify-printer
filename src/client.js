@@ -274,7 +274,7 @@ async function saveCanvas(config, ctx) {
     } catch (err) {
         if (err.code != 'EEXIST') throw err;
     }
-    const filename = `${new Date().toISOString()}.webp`;
+    const filename = `${new Date().toISOString()}_${ctx.canvas.width}x${ctx.canvas.height}.webp`;
     img.toFile(`${folder}/${filename}`)
 
     const link = `${folder}/latest.webp`;
