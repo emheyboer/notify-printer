@@ -305,7 +305,7 @@ function handleRequest(req, res) {
         }
     }
 
-    res.statusCode = 200;
+    res.statusCode = 202;
     if (req.method == 'GET') {
         const url = new URL(`http://localhost${req.url}`);
         const data = url.search.slice(1);
