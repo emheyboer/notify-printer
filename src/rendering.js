@@ -1,6 +1,6 @@
 const { createCanvas, loadImage } = require('canvas');
 const sharp = require('sharp');
-const {JSDOM} = require("jsdom");
+const htmlparser2 = require('htmlparser2');
 const QRCode = require('qrcode');
 const { wrapLines } = require('./wrapping.js');
 
@@ -112,80 +112,84 @@ function resize(max_width, width, height) {
 
 async function drawHTML(config, ctx, x = 0, y = 0, element, options) {
     options = structuredClone(options);
-    switch (element.nodeName) {
-        case 'STRONG':
-        case 'B':
+    
+    if (element.type == 'text') {
+        const lines = element.data.split('\n');
+        lines.forEach((line, i) => {
+            [x, y] = drawText(ctx, x, y, line, {...options, newline: i != lines.length - 1});
+        });
+        return [x, y];
+    }
+
+    const attr = element.attribs;
+    switch (element.name) {
+        case 'strong':
+        case 'b':
             options.bold = true;
             break;
-        case 'EM':
-        case 'I':
+        case 'em':
+        case 'i':
             options.italic = true;
             break;
-        case 'U':
+        case 'u':
             options.underline = true;
             break;
-        case 'STRIKE':
+        case 'strike':
             options.strike = true;
             break;
-        case 'FONT': // instead of attempting to apply a font color, we just switch to white-on-black
-            if (element.color) options.invert = true;
+        case 'font': // instead of attempting to apply a font color, we just switch to white-on-black
+            if (attr.color) options.invert = true;
             break;
-        case 'MARK':
+        case 'mark':
             options.invert = true;
             break;
-        case 'PRE':
+        case 'pre':
             options.monospace = true;
             break;
-        case 'A':
-            [x, y] = await drawQRCode(ctx, x, y, element.href);
+        case 'a':
+            [x, y] = await drawQRCode(ctx, x, y, attr.href);
             break;
-        case 'HR':
+        case 'hr':
             y += ctx.measureText('').emHeightDescent;
             ctx.fillRect(0, y, ctx.canvas.width, 2);
             break;
-        case 'BR':
+        case 'br':
             [x, y] = newline(ctx, x, y);
             break;
-        case 'LI':
+        case 'li':
             [x, y] = drawText(ctx, x, y, '• ');
             break;
-        case 'H1':
+        case 'h1':
             options.scale = 2;
             break;
-        case 'H2':
+        case 'h2':
             options.scale = 1.5;
             break;
-        case 'H3':
-        case 'BIG':
+        case 'h3':
+        case 'big':
             options.scale = 1.25;
             break;
-        case 'SMALL':
+        case 'small':
             options.scale = 0.75;
             break;
-        case 'IMG':
+        case 'img':
             try {
-                [x, y] = await drawImage(config, ctx, x, y, element.src);
+                [x, y] = await drawImage(config, ctx, x, y, attr.src);
             } catch {
-                [x, y] = await drawQRCode(ctx, x, y, element.src);
+                [x, y] = await drawQRCode(ctx, x, y, attr.src);
             }
             break;
-        case 'VIDEO':
-        case 'AUDIO':
-        case 'EMBED':
-            [x, y] = await drawQRCode(ctx, x, y, element.src);
+        case 'video':
+        case 'audio':
+        case 'embed':
+            [x, y] = await drawQRCode(ctx, x, y, attr.src);
             break;
-        case 'OBJECT':
-            [x, y] = await drawQRCode(ctx, x, y, element.data);
-            break;
-        case '#text':
-            const lines = element.textContent.split('\n');
-            lines.forEach((line, i) => {
-                [x, y] = drawText(ctx, x, y, line, {...options, newline: i != lines.length - 1});
-            });
+        case 'object':
+            [x, y] = await drawQRCode(ctx, x, y, attr.data);
             break;
     }
 
-    const children = Array.from(element.childNodes);
+    const children = Array.from(element.children);
     for (let child of children) {
         [x, y] = await drawHTML(config, ctx, x, y, child, options);
     }
@@ -205,8 +209,8 @@ async function drawMessage(config, ctx, x, y, message) {
 
     const body = message.message;
     if (message.html == 1) {
-        const {document} = new JSDOM(body).window;
-        [x, y] = await drawHTML(config, ctx, x, y, document, {});
+        const dom = htmlparser2.parseDocument(body);
+        [x, y] = await drawHTML(config, ctx, x, y, dom, {});
     } else {
         [x, y] = drawText(ctx, x, y, body, {
             monospace: message.monospace == 1,
