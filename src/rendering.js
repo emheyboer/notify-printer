@@ -63,7 +63,7 @@ function newline(ctx, x, y, safe = false) {
     if (x > 0) {
         [x, y] = drawText(ctx, x, y, '', {newline: true});
     }
-    if (safe) { // for rending elements that may otherwise cutoff preceding text
+    if (safe && y > 0) { // for rending elements that may otherwise cutoff preceding text
         y += ctx.measureText('').emHeightDescent;
     }
     return [x, y];
@@ -105,11 +105,7 @@ function resize(max_width, width, height) {
     // resize to fit on the paper
     width = Math.min(width, max_width);
     const scale = width / initial_width;
-    height *= scale;
-
-    // sizes must be a multiple of 8 pixels
-    width = (width + 7) >> 3 << 3;
-    height = (height + 7) >> 3 << 3;
+    height = Math.round(height * scale);
 
     return [width, height]
 }

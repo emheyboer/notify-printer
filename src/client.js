@@ -206,7 +206,10 @@ async function printNewMessages(config) {
 async function renderAndPrintMessage(message) {
     if (message.priority < config.min_priority) return;
 
-    console.log(JSON.stringify(message, null, 2));
+    const trimmed = structuredClone(message);
+    trimmed.message = trimmed.message.slice(0,1024);
+    console.log(JSON.stringify(trimmed, null, 2));
+
     const {encoder, ctx} = await encodeMessage(config, message);
     sendToPrinter(config, encoder);
     if (config.canvas.save) saveCanvas(config, ctx);
@@ -246,8 +249,7 @@ async function encodeMessage(config, message) {
     [x, y] = await drawMessage(config, ctx, x, y, message);
     if (config.debug) console.timeEnd('draw message');
            
-    let height = y + 10;
-    height = (height + 7) >> 3 << 3;
+    const height = (y + 7) >> 3 << 3; // height must be a multiple of 8 pixels
     const imageData = ctx.getImageData(0, 0, ctx.canvas.width, height);
 
     if (config.canvas.save) {
