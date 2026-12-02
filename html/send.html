@@ -1,0 +1,128 @@
+<title>send to printer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+html, body {
+    touch-action: manipulation;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    overflow: hidden;
+    background-color: #f6144c;
+}
+form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    background-color: white;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    * {
+        width: 100%;
+        background-color: inherit;
+        color: inherit;
+    }
+}
+* {
+    border: none;
+}
+#printBtn {
+    text-align: center;
+    flex: 1;
+    font-size: 5lvh;
+    border-top: 3px solid black;
+    text-box: trim-both cap alphabetic;
+}
+#titleBox {
+    text-align: center;
+    flex: 1;
+    height: 1.5em;
+    max-height: 1.5em;
+    font-size: 4lvh;
+    border-bottom: 3px solid black;
+    text-box: trim-both cap alphabetic;
+}
+#serverUrl {
+    text-align: center;
+    height: 1.25em;
+    max-height: 1.25em;
+    font-size: 3lvh;
+    border-bottom: 3px solid black;
+    text-box: trim-both cap alphabetic;
+}
+#filePicker {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+    justify-items: center;
+    justify-self: center;
+    align-content: center;
+    align-items: center;
+    align-self: center;
+    border-top: 2px dashed black;
+}
+textarea {
+    flex: 4;
+    font-size: 3lvh;
+    resize: none;
+}
+</style>
+
+<form>
+<input id="serverUrl" type="text" placeholder="server url" value="http://localhost:1234">
+<input id="titleBox" type="text" placeholder="title">
+<textarea id="messageBox" placeholder="html body"></textarea>
+<input id="filePicker" type="file" multiple="true"
+    accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/tiff,image/svg+xml">
+<button id=printBtn>Print</button>
+</form>
+
+<script>
+var printBtnTimeout;
+var images = [];
+printBtn.addEventListener('click', async () => {
+    clearTimeout(printBtnTimeout);
+
+    const title = titleBox.value;
+    const message = messageBox.value + images.join('');
+
+    printBtn.disabled = true;
+    sendToPrinter({title, message});
+
+    printBtn.innerText = 'Sent';
+    printBtnTimeout = setTimeout(() => {
+        printBtn.innerText = 'Print'
+        printBtn.disabled = false;
+    }, 2000);
+});
+
+function handleFiles() {
+    const files = filePicker.files;
+    images = [];
+    function process(file, i) {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+            images[i] = `<img src="${reader.result}">`;
+        });
+        reader.readAsDataURL(file);
+    }
+
+    for (let i = 0; i < files.length; i++) {
+        process(files[i], i);
+    }
+}
+filePicker.addEventListener("change", handleFiles);
+
+async function sendToPrinter(parameters) {
+    fetch(serverUrl.value, {
+        method: 'post',
+        body: new URLSearchParams({
+            html: 1,
+            ...parameters
+        }),
+    });
+}
+</script>
