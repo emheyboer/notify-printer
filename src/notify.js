@@ -12,8 +12,9 @@ const parameters = {
 <mark>invert</mark>
 <strike>strike</strike>
 <small>small</small>
-hr
+horizontal rule
 <hr>
+progress bar: <progress value=".75" max="1" />
 <ul>
 <li>one</li>
 <li>two</li>

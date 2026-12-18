@@ -99,6 +99,26 @@ async function drawImage(config, ctx, x, y, src) {
     return [0, y + dy];
 }
 
+function drawMeter(ctx, x, y, value = 1, min = 0, max = 1) {
+    const measurements = ctx.measureText(' ');
+    const line_height = measurements.emHeightAscent + measurements.emHeightDescent;
+    const half_height = line_height / 2;
+    const width = 100;
+
+    if (x + width > ctx.canvas.width) {
+        x = measurements.width;
+        y += line_height;
+    }
+
+    ctx.strokeStyle = 'black';
+    ctx.strokeRect(x, y + half_height, width, half_height);
+
+    const percent = Math.min(Math.max((value - min) / (max - min), 0), 1);
+    ctx.fillRect(x, y + half_height, width * percent, half_height);
+
+    return [x + width, y];
+}
+
 function resize(max_width, width, height) {
     const initial_width = width;
 
@@ -135,6 +155,8 @@ async function drawHTML(config, ctx, x = 0, y = 0, element, options) {
             options.underline = true;
             break;
         case 'strike':
+        case 's':
+        case 'del':
             options.strike = true;
             break;
         case 'font': // instead of attempting to apply a font color, we just switch to white-on-black
@@ -144,6 +166,9 @@ async function drawHTML(config, ctx, x = 0, y = 0, element, options) {
             options.invert = true;
             break;
         case 'pre':
+        case 'samp':
+        case 'xmp':
+        case 'code':
             options.monospace = true;
             break;
         case 'a':
@@ -186,6 +211,10 @@ async function drawHTML(config, ctx, x = 0, y = 0, element, options) {
             break;
         case 'object':
             [x, y] = await drawQRCode(ctx, x, y, attr.data);
+            break;
+        case 'meter':
+        case 'progress':
+            [x, y] = drawMeter(ctx, x, y, attr.value, attr.min, attr.max);
             break;
     }
 
