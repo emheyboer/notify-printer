@@ -337,28 +337,23 @@ async function main() {
 
     config.min_priority = isNaN(config.min_priority) ? -Infinity : config.min_priority;
     
-    config.pushover ||= {};
-    if (config.pushover.enabled) {
+    if (config.pushover?.enabled) {
         config.pushover.secret ||= await login(config);
         config.pushover.id ||= await register(config);
     }
-
-    config.server ||= {};
-    config.server.host ||= 'localhost';
-    config.server.port ||= 3000;
 
     fs.writeFile('config.json', JSON.stringify(config, null, 2), err => {
         if (err) throw err;
     });
 
-    if (config.server.enabled) {
+    if (config.server?.enabled) {
         const server = http.createServer(handleRequest);
         server.listen(config.server.port, config.server.host, () => {
             console.log(`started server at http://${config.server.host}:${config.server.port}`);
         });
     }
 
-    if (config.pushover.enabled) {
+    if (config.pushover?.enabled) {
         if (config.clear_queue) await clearMessageQueue(config);
         else await printNewMessages(config);
 
