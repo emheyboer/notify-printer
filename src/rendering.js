@@ -39,6 +39,9 @@ function drawText(ctx, x, y, text, options = {}) {
         if (options.invert) {
             ctx.fillStyle = '#000';
             ctx.fillRect(x, y + measurements.emHeightDescent, width, -line_height);
+        } else if (options.outline) {
+            ctx.strokeStyle = '#000';
+            ctx.strokeRect(x, y + measurements.emHeightDescent, width, -line_height);
         }
 
         ctx.fillStyle = color;
@@ -110,7 +113,7 @@ function drawMeter(ctx, x, y, value = 1, min = 0, max = 1) {
         y += line_height;
     }
 
-    ctx.strokeStyle = 'black';
+    ctx.strokeStyle = '#000';
     ctx.strokeRect(x, y + half_height, width, half_height);
 
     const percent = Math.min(Math.max((value - min) / (max - min), 0), 1);
@@ -165,10 +168,11 @@ async function drawHTML(config, ctx, x = 0, y = 0, element, options) {
         case 'mark':
             options.invert = true;
             break;
+        case 'code':
+            options.outline = true;
         case 'pre':
         case 'samp':
         case 'xmp':
-        case 'code':
             options.monospace = true;
             break;
         case 'a':

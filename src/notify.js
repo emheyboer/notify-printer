@@ -6,6 +6,7 @@ const parameters = {
 <h2>h2</h2>
 <h3>h3</h3>
 <pre>monospace</pre>
+<code>code blocks</code>
 <b>bold</b>
 <i>italic</i>
 <u>underline</u>
